@@ -1,0 +1,114 @@
+/**
+ * [共同骨架] 基礎版面變數與樣式
+ * 組員 B 可在此檔案持續擴充三類商品卡片、表單與完整市集樣式
+ */
+:root {
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --ink: #141414;
+  --muted: #5A5750;
+  --border: #141414;
+  --accent: #D9381E;
+  --green: #1F5E3B;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.6;
+}
+
+header {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.nav-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand { display: flex; align-items: baseline; gap: 10px; cursor: pointer; }
+.brand-title { font-size: 1.35rem; font-weight: 900; }
+.brand-tag {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  border: 1px solid var(--border);
+  padding: 2px 6px;
+  background: var(--surface);
+}
+
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+.skeleton-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.skeleton-card h1 { font-size: 1.6rem; margin-bottom: 8px; }
+.status-pill {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  margin-top: 10px;
+}
+.status-ok { background: #EEF7F1; border-color: var(--green); color: var(--green); }
+.status-err { background: #FFF1EE; border-color: var(--accent); color: var(--accent); }
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.module-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 18px;
+}
+
+.module-box h3 { font-size: 1rem; margin-bottom: 8px; }
+.module-box p { font-size: 0.88rem; color: var(--muted); }
+.module-box code {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  background: var(--bg);
+  padding: 8px;
+  border: 1px dashed var(--border);
+}
+
+.modal-backdrop { display: none; }
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  font-size: 0.86rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.toast.show { opacity: 1; }

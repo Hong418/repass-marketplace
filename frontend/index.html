@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>轉手 RE:PASS — 票券、周邊與二手書交流市集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand" id="brand-home">
+        <span class="brand-title">轉手 RE:PASS</span>
+        <span class="brand-tag">SKELETON // MAIN</span>
+      </div>
+      <nav class="nav-links" id="nav-links"></nav>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <!-- 商品詳情 Modal（組員 C 開發） -->
+  <div class="modal-backdrop" id="detail-modal-backdrop" aria-hidden="true">
+    <div class="modal modal-lg" id="detail-modal-content"></div>
+  </div>
+
+  <!-- 登入／註冊 Modal（組員 A 開發） -->
+  <div class="modal-backdrop" id="auth-modal-backdrop" aria-hidden="true">
+    <div class="modal" id="auth-modal-content"></div>
+  </div>
+
+  <!-- 提示訊息 Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
