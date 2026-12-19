@@ -6,12 +6,10 @@ import { appState, registerNavigator } from './state.js';
 import { escapeHtml } from './utils.js';
 import { renderHome } from './home.js';
 import { renderItemForm } from './itemForm.js';
+import { apiRequest, TOKEN_KEY } from './api.js';
+import { renderHeader, openAuthModal } from './auth.js';
+import { renderProfile } from './profile.js';
 
-// ========== 待各組員透過 PR 解除註解 ==========
-// [組員 A] import { apiRequest, TOKEN_KEY } from './api.js';
-// [組員 A] import { renderHeader, openAuthModal } from './auth.js';
-// [組員 A] import { renderProfile } from './profile.js';
-// =============================================
 
 async function renderSkeletonStatus() {
   const app = document.getElementById('app');
