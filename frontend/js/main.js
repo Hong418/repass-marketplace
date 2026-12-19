@@ -6,12 +6,27 @@ import { appState, registerNavigator } from './state.js';
 import { escapeHtml } from './utils.js';
 
 // ========== 待各組員透過 PR 解除註解 ==========
-// [組員 A] import { apiRequest, TOKEN_KEY } from './api.js';
-// [組員 A] import { renderHeader, openAuthModal } from './auth.js';
-// [組員 A] import { renderProfile } from './profile.js';
+import { apiRequest, TOKEN_KEY } from './api.js';
+import { renderHeader, openAuthModal } from './auth.js';
+import { renderProfile } from './profile.js';
 // [組員 B] import { renderHome } from './home.js';
 // [組員 B] import { renderItemForm } from './itemForm.js';
 // =============================================
+
+async function restoreSession() {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) {
+    appState.currentUser = null;
+    return;
+  }
+  try {
+    const data = await apiRequest('/api/users/me');
+    appState.currentUser = data.user;
+  } catch {
+    localStorage.removeItem(TOKEN_KEY);
+    appState.currentUser = null;
+  }
+}
 
 async function renderSkeletonStatus() {
   const app = document.getElementById('app');
@@ -59,10 +74,22 @@ async function renderSkeletonStatus() {
 async function navigate(view, param = null) {
   appState.view = view;
   appState.editItemId = view === 'edit' ? param : null;
+  renderHeader();
+
+  if (view === 'profile') {
+    await renderProfile();
+    return;
+  }
+
   await renderSkeletonStatus();
 }
 
 registerNavigator(navigate);
 document.getElementById('brand-home').addEventListener('click', () => navigate('home'));
 
-renderSkeletonStatus();
+// 把原本單獨一行的 renderSkeletonStatus(); 改成下面這段
+(async () => {
+  await restoreSession();
+  renderHeader();
+  await renderSkeletonStatus();
+})();
