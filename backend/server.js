@@ -9,8 +9,8 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 
 // ========== 待各組員透過 PR 解除註解 ==========
-// [組員 A] const authRoutes = require('./routes/authRoutes');
-// [組員 A] const userRoutes = require('./routes/userRoutes');
+const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
 // [組員 B + C] const itemRoutes = require('./routes/itemRoutes');
 // [組員 C] const commentRoutes = require('./routes/commentRoutes');
 // =============================================
@@ -33,8 +33,8 @@ app.get('/api/health', (req, res) => {
 });
 
 // ========== 待各組員透過 PR 掛載 API 路由 ==========
-// [組員 A] app.use('/api/auth', authRoutes);
-// [組員 A] app.use('/api/users', userRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 // [組員 B + C] app.use('/api/items', itemRoutes);
 // [組員 C] app.use('/api', commentRoutes);
 // =================================================
