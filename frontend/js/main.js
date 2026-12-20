@@ -4,14 +4,12 @@
  */
 import { appState, registerNavigator } from './state.js';
 import { escapeHtml } from './utils.js';
-
-// ========== 待各組員透過 PR 解除註解 ==========
+import { renderHome } from './home.js';
+import { renderItemForm } from './itemForm.js';
 import { apiRequest, TOKEN_KEY } from './api.js';
 import { renderHeader, openAuthModal } from './auth.js';
 import { renderProfile } from './profile.js';
-// [組員 B] import { renderHome } from './home.js';
-// [組員 B] import { renderItemForm } from './itemForm.js';
-// =============================================
+
 
 async function restoreSession() {
   const token = localStorage.getItem(TOKEN_KEY);
