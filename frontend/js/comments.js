@@ -7,6 +7,7 @@ import { openAuthModal } from './auth.js';
 
 export function renderCommentsSection(container, item, comments, onRefresh) {
   const currentUser = appState.currentUser;
+  const currentUserId = currentUser ? String(currentUser.id || currentUser._id) : null;
   const sellerIdStr = String(item.sellerId?._id || item.sellerId);
 
   container.innerHTML = `
@@ -21,7 +22,7 @@ export function renderCommentsSection(container, item, comments, onRefresh) {
                 .map((c) => {
                   const authorIdStr = String(c.authorId?._id || c.authorId);
                   const isSellerAuthor = authorIdStr === sellerIdStr;
-                  const isMine = currentUser && String(currentUser._id) === authorIdStr;
+                  const isMine = Boolean(currentUserId && currentUserId === authorIdStr);
                   return `
                     <div class="comment-item">
                       <div class="comment-head">
@@ -64,19 +65,31 @@ export function renderCommentsSection(container, item, comments, onRefresh) {
     const content = input.value.trim();
     if (!content) return;
 
-    const res = await apiRequest('POST', `/api/items/${item._id}/comments`, { content });
-    if (!res.ok) return showToast(res.data.error || '留言失敗');
-    showToast('留言已發布');
-    onRefresh();
+    try {
+      await apiRequest(`/api/items/${item._id}/comments`, {
+        method: 'POST',
+        body: JSON.stringify({ content }),
+      });
+      showToast('留言已發布');
+      onRefresh();
+    } catch (err) {
+      showToast(err.message || '留言失敗');
+      if (err.status === 401) openAuthModal('login');
+    }
   });
 
   container.querySelectorAll('[data-del-comment]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       if (!confirm('確定要刪除這則留言嗎？')) return;
-      const res = await apiRequest('DELETE', `/api/comments/${btn.dataset.delComment}`);
-      if (!res.ok) return showToast(res.data.error || '刪除留言失敗');
-      showToast('留言已刪除');
-      onRefresh();
+      try {
+        await apiRequest(`/api/comments/${btn.dataset.delComment}`, {
+          method: 'DELETE',
+        });
+        showToast('留言已刪除');
+        onRefresh();
+      } catch (err) {
+        showToast(err.message || '刪除留言失敗');
+      }
     });
   });
 }
