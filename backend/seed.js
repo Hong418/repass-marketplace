@@ -1,4 +1,4 @@
-/** 資料庫初始化 & 設假資料 */
+/** 資料庫初始化 & 設假資料seed */
 
 require('dotenv').config();
 const mongoose = require('mongoose');
@@ -40,14 +40,14 @@ async function seed() {
 
         const items = await Item.create([
         {
-            title: '南西肯恩NeciKen［怪物 The Monster］ 2026 X-mas - Taipei 單張原價讓',
+            title: '南西肯恩NeciKen［怪物 The Monster］ 2026 X-mas - Taipei 單張降價讓',
             category: '演唱會門票',
-            price: 1380,
+            price: 1000,
             originalPrice: 1380,
             condition: '未取票（提供取票序號）',
             status: '販售中',
             location: '捷運忠孝復興／海大校內面交',
-            description: '朋友臨時有事無法同行，依票面原價讓給真正想去的樂迷。可約面交現場一起去超商取票，拒絕黃牛轉售。',
+            description: '朋友臨時有事無法同行，低於票面原價割愛讓給真正想去的樂迷。可約面交現場一起去超商取票，拒絕黃牛轉售。',
             sellerId: lin._id,
         },
         {
