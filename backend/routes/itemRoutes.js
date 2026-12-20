@@ -1,0 +1,216 @@
+/**
+ * 商品 API
+ *   [組員 B] GET /api/items、GET /api/items/:id、POST /api/items、PUT /api/items/:id
+ *   [組員 C] PATCH /api/items/:id/status、DELETE /api/items/:id（見檔案最下方）
+ */
+const express = require('express');
+const mongoose = require('mongoose');
+const Item = require('../models/Item');
+const authMiddleware = require('../middleware/authMiddleware');
+
+const router = express.Router();
+
+const TICKET = '演唱會門票';
+const CATEGORIES = ['演唱會門票', '官方周邊', '二手書'];
+
+// ---------- 工具函式 ----------
+
+/** 把使用者輸入的搜尋字串轉成安全的正規表達式（避免 regex 注入） */
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** 價格欄位轉成數字；不合法回傳 NaN */
+function toPrice(value) {
+  if (value === '' || value === null || value === undefined) return NaN;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? n : NaN;
+}
+
+/** 門票防黃牛：轉售價不可高於票面原價。通過回傳 null，否則回傳錯誤訊息 */
+function checkTicketPrice(category, price, originalPrice) {
+  if (category === TICKET && price > originalPrice) {
+    return `門票轉售價（NT$ ${price}）不得高於票面原價（NT$ ${originalPrice}）`;
+  }
+  return null;
+}
+
+/** 把 Mongoose 驗證錯誤轉成給使用者看的訊息 */
+function validationMessage(err) {
+  const first = Object.values(err.errors || {})[0];
+  return first ? `欄位「${first.path}」格式不正確` : '商品資料格式不正確';
+}
+
+function isSeller(item, user) {
+  return String(item.sellerId) === String(user.id);
+}
+
+// ---------- GET /api/items（公開）----------
+// 支援 ?category=演唱會門票&q=關鍵字
+router.get('/', async (req, res) => {
+  try {
+    const filter = {};
+
+    const { category, q } = req.query;
+    if (typeof category === 'string' && CATEGORIES.includes(category)) {
+      filter.category = category;
+    }
+    if (typeof q === 'string' && q.trim()) {
+      const keyword = new RegExp(escapeRegex(q.trim()), 'i');
+      filter.$or = [{ title: keyword }, { description: keyword }];
+    }
+
+    const items = await Item.find(filter)
+      .populate('sellerId', 'nickname')
+      .sort({ createdAt: -1 });
+
+    res.json({ items });
+  } catch (err) {
+    res.status(500).json({ error: '讀取商品列表失敗：' + err.message });
+  }
+});
+
+// ---------- GET /api/items/:id（公開）----------
+router.get('/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ error: '找不到此商品' });
+    }
+
+    const item = await Item.findById(req.params.id).populate('sellerId', 'nickname');
+    if (!item) {
+      return res.status(404).json({ error: '找不到此商品' });
+    }
+
+    res.json({ item });
+  } catch (err) {
+    res.status(500).json({ error: '讀取商品失敗：' + err.message });
+  }
+});
+
+// ---------- POST /api/items（需登入）----------
+router.post('/', authMiddleware, async (req, res) => {
+  try {
+    const { title, category, condition, location, description } = req.body;
+    const price = toPrice(req.body.price);
+    const originalPrice = toPrice(req.body.originalPrice);
+
+    if (!title || !String(title).trim()) {
+      return res.status(400).json({ error: '請輸入商品標題' });
+    }
+    if (!CATEGORIES.includes(category)) {
+      return res.status(400).json({ error: '請選擇正確的商品分類' });
+    }
+    if (Number.isNaN(price)) {
+      return res.status(400).json({ error: '轉售價請輸入 0 以上的數字' });
+    }
+    if (Number.isNaN(originalPrice)) {
+      return res.status(400).json({ error: '原價請輸入 0 以上的數字' });
+    }
+    if (!description || !String(description).trim()) {
+      return res.status(400).json({ error: '請輸入商品描述' });
+    }
+
+    // 防黃牛：前端只是提示，這裡才是真正的把關
+    const ticketError = checkTicketPrice(category, price, originalPrice);
+    if (ticketError) {
+      return res.status(400).json({ error: ticketError });
+    }
+
+    // 只收白名單欄位：status、sellerId 一律不接受前端傳入
+    const data = {
+      title,
+      category,
+      price,
+      originalPrice,
+      description,
+      sellerId: req.user.id,
+    };
+    if (condition) data.condition = condition;
+    if (location) data.location = location;
+
+    const item = await Item.create(data);
+    res.status(201).json({ item });
+  } catch (err) {
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({ error: validationMessage(err) });
+    }
+    res.status(500).json({ error: '刊登商品失敗：' + err.message });
+  }
+});
+
+// ---------- PUT /api/items/:id（僅賣家本人）----------
+// 可編輯：標題、價格、原價、狀況、面交方式、描述。分類與交易狀態不可由此修改。
+router.put('/:id', authMiddleware, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ error: '找不到此商品' });
+    }
+
+    const item = await Item.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ error: '找不到此商品' });
+    }
+    if (!isSeller(item, req.user)) {
+      return res.status(403).json({ error: '只有賣家本人可以編輯此商品' });
+    }
+
+    const { title, condition, location, description } = req.body;
+
+    if (title !== undefined) {
+      if (!String(title).trim()) {
+        return res.status(400).json({ error: '商品標題不可為空白' });
+      }
+      item.title = title;
+    }
+    if (description !== undefined) {
+      if (!String(description).trim()) {
+        return res.status(400).json({ error: '商品描述不可為空白' });
+      }
+      item.description = description;
+    }
+    if (condition) item.condition = condition;
+    if (location) item.location = location;
+
+    if (req.body.price !== undefined) {
+      const price = toPrice(req.body.price);
+      if (Number.isNaN(price)) {
+        return res.status(400).json({ error: '轉售價請輸入 0 以上的數字' });
+      }
+      item.price = price;
+    }
+    if (req.body.originalPrice !== undefined) {
+      const originalPrice = toPrice(req.body.originalPrice);
+      if (Number.isNaN(originalPrice)) {
+        return res.status(400).json({ error: '原價請輸入 0 以上的數字' });
+      }
+      item.originalPrice = originalPrice;
+    }
+
+    // 用「更新後」的價格再檢核一次，避免編輯時繞過防黃牛
+    const ticketError = checkTicketPrice(item.category, item.price, item.originalPrice);
+    if (ticketError) {
+      return res.status(400).json({ error: ticketError });
+    }
+
+    await item.save();
+    res.json({ item });
+  } catch (err) {
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({ error: validationMessage(err) });
+    }
+    res.status(500).json({ error: '更新商品失敗：' + err.message });
+  }
+});
+
+// =====================================================================
+// [組員 C] 以下兩支路由請 C 在自己的分支補上，避免和上方的程式碼衝突：
+//
+//   PATCH  /api/items/:id/status   僅賣家本人，更新 販售中／洽談中／已售出
+//   DELETE /api/items/:id          僅賣家本人，刪除商品並連動清除該商品的所有留言
+//
+// 前端 itemDetail.js 已經在呼叫這兩支（body: { status }）。
+// 可以用上方的 isSeller(item, req.user) 判斷是否為賣家本人。
+// =====================================================================
+
+module.exports = router;
