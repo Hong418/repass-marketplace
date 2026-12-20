@@ -16,8 +16,8 @@
 姓名／學號 | 負責模組 | 主要負責檔案 |
 | :--- | :--- | :--- |
 **陳威任/01457035** | 會員系統、JWT 權限驗證與個人中心 | |
-**陳廷宥/01457017** | 市集首頁、搜尋篩選與商品 CRUD |  |
-**陳宥宏/01457001** | 商品詳情、狀態切換、留言問答、假資料與部署 | `Comment.js`, `README.md` |
+**陳廷宥/01457017** | 市集首頁、搜尋篩選與商品 CRUD | `item.js` |
+**陳宥宏/01457001** | 商品詳情、狀態切換、留言問答、假資料與部署 | `Comment.js`, `README.md`, `commentRoutes.js`, `seed.js`, `itemDetail.js`、`comments.js` |
 
 ---
 
@@ -68,7 +68,7 @@
    ```bash
    npm run seed
    ```
-   * **預設測試帳號 1**：`lin@repass.tw` / `password123`（林小安）
+   * **預設測試帳號 1**：`lin@repass.tw` / `password123`（林安可）
    * **預設測試帳號 2**：`chen@repass.tw` / `password123`（陳冠宇）
 
 5. **啟動開發伺服器**

@@ -12,8 +12,7 @@ const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 // [組員 B + C] const itemRoutes = require('./routes/itemRoutes');
-// [組員 C] const commentRoutes = require('./routes/commentRoutes');
-// =============================================
+const commentRoutes = require('./routes/commentRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -36,8 +35,8 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 // [組員 B + C] app.use('/api/items', itemRoutes);
-// [組員 C] app.use('/api', commentRoutes);
-// =================================================
+app.use('/api', commentRoutes);
+
 
 // 託管前端靜態網頁（讓 http://localhost:3000 可直接開啟）
 const frontendPath = path.join(__dirname, '..', 'frontend');
