@@ -11,6 +11,21 @@ import { renderHeader, openAuthModal } from './auth.js';
 import { renderProfile } from './profile.js';
 
 
+async function restoreSession() {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) {
+    appState.currentUser = null;
+    return;
+  }
+  try {
+    const data = await apiRequest('/api/users/me');
+    appState.currentUser = data.user;
+  } catch {
+    localStorage.removeItem(TOKEN_KEY);
+    appState.currentUser = null;
+  }
+}
+
 async function renderSkeletonStatus() {
   const app = document.getElementById('app');
   let healthText = '連線檢查中...';
@@ -57,10 +72,22 @@ async function renderSkeletonStatus() {
 async function navigate(view, param = null) {
   appState.view = view;
   appState.editItemId = view === 'edit' ? param : null;
+  renderHeader();
+
+  if (view === 'profile') {
+    await renderProfile();
+    return;
+  }
+
   await renderSkeletonStatus();
 }
 
 registerNavigator(navigate);
 document.getElementById('brand-home').addEventListener('click', () => navigate('home'));
 
-renderSkeletonStatus();
+// 把原本單獨一行的 renderSkeletonStatus(); 改成下面這段
+(async () => {
+  await restoreSession();
+  renderHeader();
+  await renderSkeletonStatus();
+})();
