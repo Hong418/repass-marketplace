@@ -1,4 +1,3 @@
-
 import { appState, navigate } from './state.js';
 import { escapeHtml, showToast } from './utils.js';
 import { apiRequest } from './api.js';

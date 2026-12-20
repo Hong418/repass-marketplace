@@ -13,7 +13,10 @@ function renderStatusBadge(status) {
 
 function renderTicketPriceBadge(item) {
   if (item.category !== '演唱會門票') return '';
-  if (Number(item.price) <= Number(item.originalPrice)) {
+  if (Number(item.price) < Number(item.originalPrice)) {
+    return '<span class="badge tag-verified">✓ 低於原價</span>';
+  }
+  if (Number(item.price) === Number(item.originalPrice)) {
     return '<span class="badge tag-verified">✓ 原價讓票</span>';
   }
   return '<span class="badge" style="color:var(--accent);border-color:var(--accent);">⚠ 高於原價</span>';

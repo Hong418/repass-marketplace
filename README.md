@@ -15,10 +15,9 @@
 
 姓名／學號 | 負責模組 | 主要負責檔案 |
 | :--- | :--- | :--- |
-**陳威任/01457035** | 會員系統、JWT 權限驗證與個人中心 | |
-**陳廷宥/01457017** | 市集首頁、搜尋篩選與商品 CRUD | `item.js` |
-**陳宥宏/01457001** | 商品詳情、狀態切換、留言問答、假資料與部署 | `Comment.js`, `README.md`, `commentRoutes.js`, `seed.js`, `itemDetail.js`、`comments.js` |
-
+**陳威任/01457035** | 會員系統、JWT 權限驗證與個人中心 | `User.js`, `authMiddleware.js`, `authRoutes.js`, `userRoutes.js`, `api.js`, `auth.js`, `profile.js`|
+**陳廷宥/01457017** | 市集首頁、搜尋篩選與商品 CRUD | `Item.js`, `itemRoutes.js`, `style.css`, `home.js`, `itemForm.js` |
+**陳宥宏/01457001** | 商品詳情、狀態切換、留言問答、假資料與部署 | `Comment.js`, `commentRoutes.js`, `seed.js`, `itemDetail.js`, `itemRoutes.js`, `comments.js`, `README.md` |
 ---
 
 ## 2. 系統架構圖

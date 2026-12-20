@@ -1,4 +1,3 @@
-
 import { appState, navigate } from './state.js';
 import { escapeHtml, showToast } from './utils.js';
 import { apiRequest } from './api.js';
@@ -39,13 +38,25 @@ function renderCard(item) {
   const sold = item.status === '已售出';
   const showStruck = !isTicket && Number(item.originalPrice) > Number(item.price);
 
+  let ticketBadge = '';
+  if (isTicket) {
+    if (Number(item.price) < Number(item.originalPrice)) {
+      ticketBadge = '<span class="badge-face-value">✓ 低於原價</span>';
+    } else if (Number(item.price) === Number(item.originalPrice)) {
+      ticketBadge = '<span class="badge-face-value">✓ 原價讓票</span>';
+    } else {
+      ticketBadge =
+        '<span class="badge-face-value" style="color:var(--accent);border-color:var(--accent);background:#FFF1EE;">⚠ 高於原價</span>';
+    }
+  }
+
   const priceBlock = isTicket
     ? `
       <div class="item-price-row">
         <span class="item-price">${formatPrice(item.price)}</span>
         <span class="item-original">票面 ${formatPrice(item.originalPrice)}</span>
       </div>
-      ${isFaceValueTicket(item) ? '<span class="badge-face-value">✓ 原價讓票</span>' : ''}`
+      ${ticketBadge}`
     : `
       <div class="item-price-row">
         <span class="item-price">${formatPrice(item.price)}</span>
@@ -159,7 +170,7 @@ export async function renderHome() {
     }, 300);
   });
 
-  // 分類切換：只更新 active 樣式與列表，不重畫搜尋框（避免失去輸入焦點）
+  // 分類切換：只更新 active 樣式與列表，不重畫搜尋框
   const tabs = document.getElementById('category-tabs');
   tabs.addEventListener('click', (e) => {
     const btn = e.target.closest('.category-tab');
@@ -171,7 +182,7 @@ export async function renderHome() {
     loadItems();
   });
 
-  // 卡片點擊 → 商品詳情（組員 C）；重試按鈕
+  // 卡片點擊 => 商品詳情；重試按鈕
   const grid = document.getElementById('item-grid');
   grid.addEventListener('click', (e) => {
     if (e.target.closest('#market-retry')) return loadItems();

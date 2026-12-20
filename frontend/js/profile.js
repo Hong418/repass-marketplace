@@ -1,6 +1,4 @@
-/**
- * [組員 A 負責] 個人中心頁面（基本資料、我的刊登、我的收藏）
- */
+/** 個人中心頁面（基本資料、我的刊登、我的收藏）*/
 import { apiRequest } from './api.js';
 import { appState, navigate } from './state.js';
 import { escapeHtml, showToast, formatTime } from './utils.js';
@@ -35,15 +33,24 @@ export async function renderProfile() {
     const activeTab = appState.profileTab || 'myItems';
 
     const renderItemCard = (item, isFavoriteTab = false) => {
-      const isFaceValue =
-        item.category === '演唱會門票' && item.price <= item.originalPrice;
+      let ticketBadge = '';
+      if (item.category === '演唱會門票') {
+        if (Number(item.price) < Number(item.originalPrice)) {
+          ticketBadge = '<span class="tag-verified">低於原價</span>';
+        } else if (Number(item.price) === Number(item.originalPrice)) {
+          ticketBadge = '<span class="tag-verified">原價讓票</span>';
+        } else {
+          ticketBadge =
+            '<span class="tag" style="border-color:var(--accent);color:var(--accent);background:#FFF1EE;">高於原價</span>';
+        }
+      }
 
       return `
-        <article class="profile-item-card">
+        <article class="profile-item-card" data-item-id="${escapeHtml(item._id)}" style="cursor:pointer;">
           <div class="profile-item-head">
             <span class="tag">${escapeHtml(item.category)}</span>
             <span class="status-badge">${escapeHtml(item.status || '販售中')}</span>
-            ${isFaceValue ? '<span class="tag-verified">原價讓票</span>' : ''}
+            ${ticketBadge}
           </div>
           <h3>${escapeHtml(item.title)}</h3>
           <p class="price">NT$ ${Number(item.price).toLocaleString()}</p>
@@ -52,10 +59,10 @@ export async function renderProfile() {
             ${escapeHtml(item.condition || '')} ・
             ${formatTime(item.createdAt)}
           </p>
-          ${
-            isFavoriteTab
-              ? `
-            <div class="profile-item-actions">
+          <div class="profile-item-actions">
+            ${
+              isFavoriteTab
+                ? `
               <button
                 type="button"
                 class="btn btn-outline btn-unfav"
@@ -63,10 +70,18 @@ export async function renderProfile() {
               >
                 取消收藏
               </button>
-            </div>
-          `
-              : ''
-          }
+            `
+                : `
+              <button
+                type="button"
+                class="btn btn-outline btn-edit"
+                data-item-id="${escapeHtml(item._id)}"
+              >
+                編輯
+              </button>
+            `
+            }
+          </div>
         </article>
       `;
     };
@@ -128,9 +143,25 @@ export async function renderProfile() {
       });
     });
 
+    // 綁定點擊卡片開啟商品詳情 Modal
+    app.querySelectorAll('.profile-item-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        navigate('detail', card.dataset.itemId);
+      });
+    });
+
+    // 綁定編輯按鈕（我的刊登）
+    app.querySelectorAll('.btn-edit').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        navigate('edit', btn.dataset.itemId);
+      });
+    });
+
     // 綁定取消收藏按鈕
     app.querySelectorAll('.btn-unfav').forEach((btn) => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
         const itemId = btn.dataset.itemId;
         btn.disabled = true;
         try {
