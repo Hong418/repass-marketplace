@@ -1,6 +1,4 @@
-/**
- * [²Õ­û B ­t³d] Items ¸ê®Æªí Schema¡]ÃöÁp Users¡^
- */
+/** Items è³‡æ–™è¡¨ Schemaï¼ˆé—œè¯ Usersï¼‰*/
 const mongoose = require('mongoose');
 
 const itemSchema = new mongoose.Schema(
@@ -14,7 +12,7 @@ const itemSchema = new mongoose.Schema(
     category: {
       type: String,
       required: true,
-      enum: ['ºt°Û·|ªù²¼', '©x¤è©PÃä', '¤G¤â®Ñ'],
+      enum: ['æ¼”å”±æœƒé–€ç¥¨', 'å®˜æ–¹å‘¨é‚Š', 'äºŒæ‰‹æ›¸'],
     },
     price: {
       type: Number,
@@ -30,17 +28,17 @@ const itemSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      default: '¤E¦¨·s',
+      default: 'ä¹æˆæ–°',
     },
     status: {
       type: String,
-      enum: ['³c°â¤¤', '¬¢½Í¤¤', '¤w°â¥X'],
-      default: '³c°â¤¤',
+      enum: ['è²©å”®ä¸­', 'æ´½è«‡ä¸­', 'å·²å”®å‡º'],
+      default: 'è²©å”®ä¸­',
     },
     location: {
       type: String,
       trim: true,
-      default: '®Õ¤º­±¥æ¡ş¶W°Ó±H°e',
+      default: 'æ ¡å…§é¢äº¤ï¼è¶…å•†å¯„é€',
     },
     description: {
       type: String,
