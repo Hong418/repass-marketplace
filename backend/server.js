@@ -1,17 +1,13 @@
-/**
- * [共同骨架] Express 伺服器進入點、MongoDB Atlas 連線與前端靜態資源託管
- * 各組員透過 PR 新增路由檔案後，請取消對應區塊的註解。
- */
+
 require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 
-// ========== 待各組員透過 PR 解除註解 ==========
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
-// [組員 B + C] const itemRoutes = require('./routes/itemRoutes');
+const itemRoutes = require('./routes/itemRoutes');
 const commentRoutes = require('./routes/commentRoutes');
 
 const app = express();
@@ -31,10 +27,9 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// ========== 待各組員透過 PR 掛載 API 路由 ==========
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
-// [組員 B + C] app.use('/api/items', itemRoutes);
+app.use('/api/items', itemRoutes);
 app.use('/api', commentRoutes);
 
 
