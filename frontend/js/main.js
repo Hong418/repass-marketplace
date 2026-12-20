@@ -1,8 +1,8 @@
 
 import { appState, registerNavigator } from './state.js';
 import { escapeHtml } from './utils.js';
-import { renderHome } from './home.js';
-import { renderItemForm } from './itemForm.js';
+// import { renderHome } from './home.js';
+// import { renderItemForm } from './itemForm.js';
 import { apiRequest, TOKEN_KEY } from './api.js';
 import { renderHeader, openAuthModal } from './auth.js';
 import { renderProfile } from './profile.js';
