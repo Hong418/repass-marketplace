@@ -1,7 +1,4 @@
-/**
- * [共同骨架] 前端 SPA 進入點
- * 隨著各組員 PR 合併，請陸續取消下方 import 註解並替換 renderSkeletonStatus()。
- */
+
 import { appState, registerNavigator } from './state.js';
 import { escapeHtml } from './utils.js';
 import { renderHome } from './home.js';
@@ -74,12 +71,16 @@ async function navigate(view, param = null) {
   appState.editItemId = view === 'edit' ? param : null;
   renderHeader();
 
-  if (view === 'profile') {
+  if (view === 'home') {
+    await renderHome();
+  } else if (view === 'create' || view === 'edit') {
+    await renderItemForm();
+  } else if (view === 'profile') {
     await renderProfile();
-    return;
+  } else {
+    // 尚未實作的畫面（例如商品詳情，組員 C 負責）先顯示骨架狀態
+    await renderSkeletonStatus();
   }
-
-  await renderSkeletonStatus();
 }
 
 registerNavigator(navigate);
@@ -88,6 +89,5 @@ document.getElementById('brand-home').addEventListener('click', () => navigate('
 // 把原本單獨一行的 renderSkeletonStatus(); 改成下面這段
 (async () => {
   await restoreSession();
-  renderHeader();
-  await renderSkeletonStatus();
+  await navigate('home');
 })();
