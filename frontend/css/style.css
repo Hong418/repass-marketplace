@@ -1,7 +1,4 @@
-/**
- * [共同骨架] 基礎版面變數與樣式
- * 組員 B 可在此檔案持續擴充三類商品卡片、表單與完整市集樣式
- */
+
  /* ========== 導覽列與按鈕 ========== */
 .nav-links {
   display: flex;
@@ -326,3 +323,234 @@ main {
   transition: opacity 0.2s;
 }
 .toast.show { opacity: 1; }
+
+:root {
+  --blue: #1D4E89;
+  --ochre: #B7791F;
+}
+
+/* ---------- 通用按鈕 ---------- */
+.mk-btn {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 9px 16px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.mk-btn:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--ink); }
+.mk-btn:active:not(:disabled) { transform: none; box-shadow: none; }
+.mk-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.mk-btn-primary { background: var(--accent); color: #fff; }
+
+/* ---------- 區塊一：首頁 ---------- */
+.market-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.market-title { font-size: 1.8rem; font-weight: 900; line-height: 1.2; }
+.market-sub { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+
+.market-toolbar { margin-bottom: 14px; }
+.market-toolbar input[type="search"] {
+  width: 100%;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  padding: 11px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  outline: none;
+}
+.market-toolbar input[type="search"]:focus { box-shadow: 3px 3px 0 var(--ink); }
+
+.category-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.category-tab {
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 7px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.category-tab:hover { background: var(--bg); }
+.category-tab.active { background: var(--ink); color: var(--bg); font-weight: 700; }
+
+.market-count {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  min-height: 1.2em;
+  margin-bottom: 12px;
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.market-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.market-state.is-error { color: var(--accent); border-color: var(--accent); }
+
+/* 商品卡片（依分類換顏色） */
+.item-card {
+  --cat: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 5px solid var(--cat);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.item-card:hover,
+.item-card:focus-visible {
+  transform: translate(-3px, -3px);
+  box-shadow: 5px 5px 0 var(--ink);
+  outline: none;
+}
+.item-card.cat-ticket { --cat: var(--accent); }
+.item-card.cat-merch  { --cat: var(--green); }
+.item-card.cat-book   { --cat: var(--blue); }
+.item-card.is-sold { opacity: 0.6; }
+.item-card.is-sold .item-title { text-decoration: line-through; }
+
+.item-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.item-category {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--cat);
+}
+.item-status {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+}
+.status-selling { color: var(--green); }
+.status-talking { color: var(--ochre); }
+.status-sold    { color: var(--muted); }
+
+.item-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.item-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.item-price { font-family: var(--mono); font-size: 1.3rem; font-weight: 700; }
+.item-original { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+.item-original.is-struck { text-decoration: line-through; }
+
+.badge-face-value {
+  align-self: flex-start;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--green);
+  background: #EEF7F1;
+  border: 1px solid var(--green);
+  padding: 1px 8px;
+}
+
+.item-desc {
+  font-size: 0.86rem;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.item-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.item-meta span:last-child { text-align: right; }
+
+/* ---------- 區塊二：刊登／編輯表單 ---------- */
+.item-form-wrap { max-width: 680px; margin: 0 auto; }
+
+.item-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.field-row { display: flex; gap: 16px; }
+.field-label { font-size: 0.86rem; font-weight: 700; }
+.field-note { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); text-align: right; }
+
+.item-form input,
+.item-form select,
+.item-form textarea {
+  width: 100%;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  padding: 10px 12px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  outline: none;
+}
+.item-form textarea { resize: vertical; }
+.item-form input:focus,
+.item-form select:focus,
+.item-form textarea:focus { background: var(--surface); box-shadow: 3px 3px 0 var(--ink); }
+.item-form select:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* 門票防黃牛提示 */
+.price-hint {
+  font-size: 0.86rem;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.price-hint[hidden] { display: none; }
+.price-hint.hint-ok   { color: var(--green);  border-color: var(--green);  background: #EEF7F1; }
+.price-hint.hint-over { color: var(--accent); border-color: var(--accent); background: #FFF1EE; font-weight: 700; }
+
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+
+@media (max-width: 600px) {
+  .market-head { flex-direction: column; align-items: stretch; }
+  .field-row { flex-direction: column; }
+  .item-form { padding: 16px; }
+}
