@@ -13,7 +13,7 @@
 
 ### 團隊分工表
 
-姓名／學號 | 負責模組 | 主要負責檔案 |
+| 姓名／學號 | 負責模組 | 主要負責檔案 |
 | :--- | :--- | :--- |
 **陳威任/01457035** | 會員系統、JWT 權限驗證與個人中心 | `User.js`, `authMiddleware.js`, `authRoutes.js`, `userRoutes.js`, `api.js`, `auth.js`, `profile.js`|
 **陳廷宥/01457017** | 市集首頁、搜尋篩選與商品 CRUD | `Item.js`, `itemRoutes.js`, `style.css`, `home.js`, `itemForm.js` |
@@ -42,7 +42,7 @@
 ### 本機安裝與啟動
 1. **下載專案並進入後端資料夾**
    ```bash
-   git clone <本專案 GitHub Repo 網址>
+   git clone https://github.com/Hong418/repass-marketplace.git
    cd repass-marketplace/backend
    ```
 
@@ -77,17 +77,16 @@
    啟動成功後，打開瀏覽器造訪 `http://localhost:3000` 即可使用（後端已內建託管 `frontend/` 靜態網頁）。
 
 ### 雲端部署說明（Render + MongoDB Atlas）
-* **線上部署網址**：（待功能整合完畢後由 陳宥宏 上線並補上 Render 網址）
-* **部署設定重點**：
+- **線上部署網址**：[https://repass-marketplace.onrender.com](https://repass-marketplace.onrender.com/) 
+- **部署設定重點**：
   1. **MongoDB Atlas**：於 Network Access 加入 `0.0.0.0/0` 允許 Render 伺服器連線。
-  2. **Render Web Service（後端）**：Root Directory 設為 `backend`，Build Command 為 `npm install`，Start Command 為 `npm start`，並於 Environment Variables 設定 `MONGO_URI` 與 `JWT_SECRET`。
-  3. **Render Static Site（前端）**：Publish Directory 設為 `frontend`，並將 `frontend/js/api.js` 內的正式環境 API 位址指向 Render 後端網址。
+  2. **Render Web Service（前後端合一）**：Root Directory 設為 `backend`，Build Command 為 `npm install`，Start Command 為 `npm start`，並於 Environment Variables 設定 `MONGO_URI` 與 `JWT_SECRET`（後端已託管 `frontend/` 靜態網頁，無須另建 Static Site）。
 
 ---
 
 ## 4. API 文件摘要
 
-> 註：以下為本組約定之 RESTful API 規格，目前已實作 `/api/health` 骨架，其餘 routes 正由3個組員各自開branch開發中。
+> 註：以下 RESTful API 皆已實作並隨正式環境部署上線。
 
 | 模組 | Method | Endpoint | 權限需求 | 功能說明 |
 | :--- | :--- | :--- | :--- | :--- |
