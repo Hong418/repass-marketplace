@@ -19,6 +19,7 @@ const userSchema = new mongoose.Schema(
     nickname: {
       type: String,
       required: true,
+      unique: true,
       trim: true,
       maxlength: 30,
     },

@@ -68,17 +68,24 @@ router.post('/register', async (req, res) => {
   }
 });
 
-// POST /api/auth/login — 驗證帳號密碼並回傳 JWT
+// POST /api/auth/login — 支援 Email 或暱稱 + 密碼登入
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    // 前端欄位可以統一傳 identifier（或是相容舊版的 email / nickname）
+    const { identifier, password } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({ error: '請輸入 Email 與密碼' });
+    if (!identifier || !password) {
+      return res.status(400).json({ error: '請輸入 Email / 暱稱與密碼' });
     }
 
-    const normalizedEmail = String(email).trim().toLowerCase();
-    const user = await User.findOne({ email: normalizedEmail });
+    const account = String(identifier).trim();
+    const user = await User.findOne({
+      $or: [
+        { email: account.toLowerCase() },
+        { nickname: account },
+      ],
+    });
+
     if (!user) {
       return res.status(401).json({ error: '帳號或密碼錯誤' });
     }
@@ -98,5 +105,6 @@ router.post('/login', async (req, res) => {
     res.status(500).json({ error: '登入失敗，請稍後再試' });
   }
 });
+
 
 module.exports = router;
