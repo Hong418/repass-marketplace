@@ -1,6 +1,3 @@
-/**
- * [組員 A 負責] 個人中心與收藏路由 (/api/users)
- */
 const express = require('express');
 const mongoose = require('mongoose');
 const User = require('../models/User');

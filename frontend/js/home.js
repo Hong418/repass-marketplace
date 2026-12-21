@@ -19,7 +19,7 @@ const STATUS_CLASS = {
   '已售出': 'status-sold',
 };
 
-/** 門票防黃牛：轉售價 ≤ 票面原價，才算「原價讓票」 */
+/** 門票防黃牛：轉售價 <= 票面原價，才算「原價讓票」 */
 export function isFaceValueTicket(item) {
   return (
     item.category === '演唱會門票' &&
