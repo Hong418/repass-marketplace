@@ -1,52 +1,54 @@
 /**
- * °Ó«~ API
- *   [²Õ­û B] GET /api/items¡BGET /api/items/:id¡BPOST /api/items¡BPUT /api/items/:id
- *   [²Õ­û C] PATCH /api/items/:id/status¡BDELETE /api/items/:id¡]¨£ÀÉ®×³Ì¤U¤è¡^
+ * å•†å“ API
+ * GET /api/itemsã€GET /api/items/:idã€POST /api/itemsã€PUT /api/items/:id
+ * PATCH /api/items/:id/statusã€DELETE /api/items/:id
  */
 const express = require('express');
 const mongoose = require('mongoose');
 const Item = require('../models/Item');
+const Comment = require('../models/Comment');
+const User = require('../models/User');
 const authMiddleware = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
-const TICKET = 'ºt°Û·|ªù²¼';
-const CATEGORIES = ['ºt°Û·|ªù²¼', '©x¤è©PÃä', '¤G¤â®Ñ'];
+const TICKET = 'æ¼”å”±æœƒé–€ç¥¨';
+const CATEGORIES = ['æ¼”å”±æœƒé–€ç¥¨', 'å®˜æ–¹å‘¨é‚Š', 'äºŒæ‰‹æ›¸'];
+const STATUSES = ['è²©å”®ä¸­', 'æ´½è«‡ä¸­', 'å·²å”®å‡º'];
 
-// ---------- ¤u¨ã¨ç¦¡ ----------
+// ---------- å·¥å…·å‡½å¼ ----------
 
-/** §â¨Ï¥ÎªÌ¿é¤Jªº·j´M¦r¦êÂà¦¨¦w¥şªº¥¿³Wªí¹F¦¡¡]Á×§K regex ª`¤J¡^ */
+/** æŠŠä½¿ç”¨è€…è¼¸å…¥çš„æœå°‹å­—ä¸²è½‰æˆå®‰å…¨çš„æ­£è¦è¡¨é”å¼ï¼ˆé¿å… regex æ³¨å…¥ï¼‰ */
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** »ù®æÄæ¦ìÂà¦¨¼Æ¦r¡F¤£¦Xªk¦^¶Ç NaN */
+/** åƒ¹æ ¼æ¬„ä½è½‰æˆæ•¸å­—ï¼›ä¸åˆæ³•å›å‚³ NaN */
 function toPrice(value) {
   if (value === '' || value === null || value === undefined) return NaN;
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? n : NaN;
 }
 
-/** ªù²¼¨¾¶À¤û¡GÂà°â»ù¤£¥i°ª©ó²¼­±­ì»ù¡C³q¹L¦^¶Ç null¡A§_«h¦^¶Ç¿ù»~°T®§ */
+/** é–€ç¥¨é˜²é»ƒç‰›ï¼šè½‰å”®åƒ¹ä¸å¯é«˜æ–¼ç¥¨é¢åŸåƒ¹ã€‚é€šéå›å‚³ nullï¼Œå¦å‰‡å›å‚³éŒ¯èª¤è¨Šæ¯ */
 function checkTicketPrice(category, price, originalPrice) {
   if (category === TICKET && price > originalPrice) {
-    return `ªù²¼Âà°â»ù¡]NT$ ${price}¡^¤£±o°ª©ó²¼­±­ì»ù¡]NT$ ${originalPrice}¡^`;
+    return `é–€ç¥¨è½‰å”®åƒ¹ï¼ˆNT$ ${price}ï¼‰ä¸å¾—é«˜æ–¼ç¥¨é¢åŸåƒ¹ï¼ˆNT$ ${originalPrice}ï¼‰`;
   }
   return null;
 }
 
-/** §â Mongoose ÅçÃÒ¿ù»~Âà¦¨µ¹¨Ï¥ÎªÌ¬İªº°T®§ */
+/** æŠŠ Mongoose é©—è­‰éŒ¯èª¤è½‰æˆçµ¦ä½¿ç”¨è€…çœ‹çš„è¨Šæ¯ */
 function validationMessage(err) {
   const first = Object.values(err.errors || {})[0];
-  return first ? `Äæ¦ì¡u${first.path}¡v®æ¦¡¤£¥¿½T` : '°Ó«~¸ê®Æ®æ¦¡¤£¥¿½T';
+  return first ? `æ¬„ä½ã€Œ${first.path}ã€æ ¼å¼ä¸æ­£ç¢º` : 'å•†å“è³‡æ–™æ ¼å¼ä¸æ­£ç¢º';
 }
 
 function isSeller(item, user) {
   return String(item.sellerId) === String(user.id);
 }
 
-// ---------- GET /api/items¡]¤½¶}¡^----------
-// ¤ä´© ?category=ºt°Û·|ªù²¼&q=ÃöÁä¦r
+// ---------- GET /api/itemsï¼ˆå…¬é–‹ï¼‰----------
 router.get('/', async (req, res) => {
   try {
     const filter = {};
@@ -66,29 +68,29 @@ router.get('/', async (req, res) => {
 
     res.json({ items });
   } catch (err) {
-    res.status(500).json({ error: 'Åª¨ú°Ó«~¦Cªí¥¢±Ñ¡G' + err.message });
+    res.status(500).json({ error: 'è®€å–å•†å“åˆ—è¡¨å¤±æ•—ï¼š' + err.message });
   }
 });
 
-// ---------- GET /api/items/:id¡]¤½¶}¡^----------
+// ---------- GET /api/items/:idï¼ˆå…¬é–‹ï¼‰----------
 router.get('/:id', async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(404).json({ error: '§ä¤£¨ì¦¹°Ó«~' });
+      return res.status(404).json({ error: 'æ‰¾ä¸åˆ°æ­¤å•†å“' });
     }
 
     const item = await Item.findById(req.params.id).populate('sellerId', 'nickname');
     if (!item) {
-      return res.status(404).json({ error: '§ä¤£¨ì¦¹°Ó«~' });
+      return res.status(404).json({ error: 'æ‰¾ä¸åˆ°æ­¤å•†å“' });
     }
 
     res.json({ item });
   } catch (err) {
-    res.status(500).json({ error: 'Åª¨ú°Ó«~¥¢±Ñ¡G' + err.message });
+    res.status(500).json({ error: 'è®€å–å•†å“å¤±æ•—ï¼š' + err.message });
   }
 });
 
-// ---------- POST /api/items¡]»İµn¤J¡^----------
+// ---------- POST /api/itemsï¼ˆéœ€ç™»å…¥ï¼‰----------
 router.post('/', authMiddleware, async (req, res) => {
   try {
     const { title, category, condition, location, description } = req.body;
@@ -96,28 +98,28 @@ router.post('/', authMiddleware, async (req, res) => {
     const originalPrice = toPrice(req.body.originalPrice);
 
     if (!title || !String(title).trim()) {
-      return res.status(400).json({ error: '½Ğ¿é¤J°Ó«~¼ĞÃD' });
+      return res.status(400).json({ error: 'è«‹è¼¸å…¥å•†å“æ¨™é¡Œ' });
     }
     if (!CATEGORIES.includes(category)) {
-      return res.status(400).json({ error: '½Ğ¿ï¾Ü¥¿½Tªº°Ó«~¤ÀÃş' });
+      return res.status(400).json({ error: 'è«‹é¸æ“‡æ­£ç¢ºçš„å•†å“åˆ†é¡' });
     }
     if (Number.isNaN(price)) {
-      return res.status(400).json({ error: 'Âà°â»ù½Ğ¿é¤J 0 ¥H¤Wªº¼Æ¦r' });
+      return res.status(400).json({ error: 'è½‰å”®åƒ¹è«‹è¼¸å…¥ 0 ä»¥ä¸Šçš„æ•¸å­—' });
     }
     if (Number.isNaN(originalPrice)) {
-      return res.status(400).json({ error: '­ì»ù½Ğ¿é¤J 0 ¥H¤Wªº¼Æ¦r' });
+      return res.status(400).json({ error: 'åŸåƒ¹è«‹è¼¸å…¥ 0 ä»¥ä¸Šçš„æ•¸å­—' });
     }
     if (!description || !String(description).trim()) {
-      return res.status(400).json({ error: '½Ğ¿é¤J°Ó«~´y­z' });
+      return res.status(400).json({ error: 'è«‹è¼¸å…¥å•†å“æè¿°' });
     }
 
-    // ¨¾¶À¤û¡G«eºİ¥u¬O´£¥Ü¡A³o¸Ì¤~¬O¯u¥¿ªº§âÃö
+    // é˜²é»ƒç‰›
     const ticketError = checkTicketPrice(category, price, originalPrice);
     if (ticketError) {
       return res.status(400).json({ error: ticketError });
     }
 
-    // ¥u¦¬¥Õ¦W³æÄæ¦ì¡Gstatus¡BsellerId ¤@«ß¤£±µ¨ü«eºİ¶Ç¤J
+    // åªæ”¶ç™½åå–®æ¬„ä½ï¼šstatusã€sellerId ä¸€å¾‹ä¸æ¥å—å‰ç«¯å‚³å…¥
     const data = {
       title,
       category,
@@ -135,37 +137,37 @@ router.post('/', authMiddleware, async (req, res) => {
     if (err.name === 'ValidationError') {
       return res.status(400).json({ error: validationMessage(err) });
     }
-    res.status(500).json({ error: '¥Zµn°Ó«~¥¢±Ñ¡G' + err.message });
+    res.status(500).json({ error: 'åˆŠç™»å•†å“å¤±æ•—ï¼š' + err.message });
   }
 });
 
-// ---------- PUT /api/items/:id¡]¶È½æ®a¥»¤H¡^----------
-// ¥i½s¿è¡G¼ĞÃD¡B»ù®æ¡B­ì»ù¡Bª¬ªp¡B­±¥æ¤è¦¡¡B´y­z¡C¤ÀÃş»P¥æ©öª¬ºA¤£¥i¥Ñ¦¹­×§ï¡C
+// ---------- PUT /api/items/:idï¼ˆåƒ…è³£å®¶æœ¬äººï¼‰----------
+// å¯ç·¨è¼¯ï¼šæ¨™é¡Œã€åƒ¹æ ¼ã€åŸåƒ¹ã€ç‹€æ³ã€é¢äº¤æ–¹å¼ã€æè¿°ã€‚åˆ†é¡èˆ‡äº¤æ˜“ç‹€æ…‹ä¸å¯ç”±æ­¤ä¿®æ”¹ã€‚
 router.put('/:id', authMiddleware, async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(404).json({ error: '§ä¤£¨ì¦¹°Ó«~' });
+      return res.status(404).json({ error: 'æ‰¾ä¸åˆ°æ­¤å•†å“' });
     }
 
     const item = await Item.findById(req.params.id);
     if (!item) {
-      return res.status(404).json({ error: '§ä¤£¨ì¦¹°Ó«~' });
+      return res.status(404).json({ error: 'æ‰¾ä¸åˆ°æ­¤å•†å“' });
     }
     if (!isSeller(item, req.user)) {
-      return res.status(403).json({ error: '¥u¦³½æ®a¥»¤H¥i¥H½s¿è¦¹°Ó«~' });
+      return res.status(403).json({ error: 'åªæœ‰è³£å®¶æœ¬äººå¯ä»¥ç·¨è¼¯æ­¤å•†å“' });
     }
 
     const { title, condition, location, description } = req.body;
 
     if (title !== undefined) {
       if (!String(title).trim()) {
-        return res.status(400).json({ error: '°Ó«~¼ĞÃD¤£¥i¬°ªÅ¥Õ' });
+        return res.status(400).json({ error: 'å•†å“æ¨™é¡Œä¸å¯ç‚ºç©ºç™½' });
       }
       item.title = title;
     }
     if (description !== undefined) {
       if (!String(description).trim()) {
-        return res.status(400).json({ error: '°Ó«~´y­z¤£¥i¬°ªÅ¥Õ' });
+        return res.status(400).json({ error: 'å•†å“æè¿°ä¸å¯ç‚ºç©ºç™½' });
       }
       item.description = description;
     }
@@ -175,19 +177,19 @@ router.put('/:id', authMiddleware, async (req, res) => {
     if (req.body.price !== undefined) {
       const price = toPrice(req.body.price);
       if (Number.isNaN(price)) {
-        return res.status(400).json({ error: 'Âà°â»ù½Ğ¿é¤J 0 ¥H¤Wªº¼Æ¦r' });
+        return res.status(400).json({ error: 'è½‰å”®åƒ¹è«‹è¼¸å…¥ 0 ä»¥ä¸Šçš„æ•¸å­—' });
       }
       item.price = price;
     }
     if (req.body.originalPrice !== undefined) {
       const originalPrice = toPrice(req.body.originalPrice);
       if (Number.isNaN(originalPrice)) {
-        return res.status(400).json({ error: '­ì»ù½Ğ¿é¤J 0 ¥H¤Wªº¼Æ¦r' });
+        return res.status(400).json({ error: 'åŸåƒ¹è«‹è¼¸å…¥ 0 ä»¥ä¸Šçš„æ•¸å­—' });
       }
       item.originalPrice = originalPrice;
     }
 
-    // ¥Î¡u§ó·s«á¡vªº»ù®æ¦AÀË®Ö¤@¦¸¡AÁ×§K½s¿è®ÉÂ¶¹L¨¾¶À¤û
+    // ç”¨æ›´æ–°å¾Œçš„åƒ¹æ ¼å†æª¢æŸ¥ä¸€æ¬¡
     const ticketError = checkTicketPrice(item.category, item.price, item.originalPrice);
     if (ticketError) {
       return res.status(400).json({ error: ticketError });
@@ -199,18 +201,60 @@ router.put('/:id', authMiddleware, async (req, res) => {
     if (err.name === 'ValidationError') {
       return res.status(400).json({ error: validationMessage(err) });
     }
-    res.status(500).json({ error: '§ó·s°Ó«~¥¢±Ñ¡G' + err.message });
+    res.status(500).json({ error: 'æ›´æ–°å•†å“å¤±æ•—ï¼š' + err.message });
   }
 });
 
-// =====================================================================
-// [²Õ­û C] ¥H¤U¨â¤ä¸ô¥Ñ½Ğ C ¦b¦Û¤vªº¤À¤ä¸É¤W¡AÁ×§K©M¤W¤èªºµ{¦¡½X½Ä¬ğ¡G
-//
-//   PATCH  /api/items/:id/status   ¶È½æ®a¥»¤H¡A§ó·s ³c°â¤¤¡ş¬¢½Í¤¤¡ş¤w°â¥X
-//   DELETE /api/items/:id          ¶È½æ®a¥»¤H¡A§R°£°Ó«~¨Ã³s°Ê²M°£¸Ó°Ó«~ªº©Ò¦³¯d¨¥
-//
-// «eºİ itemDetail.js ¤w¸g¦b©I¥s³o¨â¤ä¡]body: { status }¡^¡C
-// ¥i¥H¥Î¤W¤èªº isSeller(item, req.user) §PÂ_¬O§_¬°½æ®a¥»¤H¡C
-// =====================================================================
+// ---------- PATCH /api/items/:id/statusï¼ˆåƒ…è³£å®¶æœ¬äººï¼‰----------
+router.patch('/:id/status', authMiddleware, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ error: 'æ‰¾ä¸åˆ°æ­¤å•†å“' });
+    }
+
+    const { status } = req.body;
+    if (!STATUSES.includes(status)) {
+      return res.status(400).json({ error: 'ç„¡æ•ˆçš„äº¤æ˜“ç‹€æ…‹' });
+    }
+
+    const item = await Item.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ error: 'æ‰¾ä¸åˆ°æ­¤å•†å“' });
+    }
+    if (!isSeller(item, req.user)) {
+      return res.status(403).json({ error: 'åªæœ‰è³£å®¶æœ¬äººå¯ä»¥åˆ‡æ›äº¤æ˜“ç‹€æ…‹' });
+    }
+
+    item.status = status;
+    await item.save();
+    res.json({ item });
+  } catch (err) {
+    res.status(500).json({ error: 'æ›´æ–°äº¤æ˜“ç‹€æ…‹å¤±æ•—ï¼š' + err.message });
+  }
+});
+
+// ---------- DELETE /api/items/:idï¼ˆåƒ…è³£å®¶æœ¬äººï¼‰----------
+router.delete('/:id', authMiddleware, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ error: 'æ‰¾ä¸åˆ°æ­¤å•†å“' });
+    }
+
+    const item = await Item.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ error: 'æ‰¾ä¸åˆ°æ­¤å•†å“' });
+    }
+    if (!isSeller(item, req.user)) {
+      return res.status(403).json({ error: 'åªæœ‰è³£å®¶æœ¬äººå¯ä»¥åˆªé™¤æ­¤å•†å“' });
+    }
+
+    await Comment.deleteMany({ itemId: item._id });
+    await User.updateMany({ favorites: item._id }, { $pull: { favorites: item._id } });
+    await item.deleteOne();
+    res.json({ message: 'å•†å“èˆ‡ç›¸é—œç•™è¨€å·²åˆªé™¤' });
+  } catch (err) {
+    res.status(500).json({ error: 'åˆªé™¤å•†å“å¤±æ•—ï¼š' + err.message });
+  }
+});
 
 module.exports = router;
