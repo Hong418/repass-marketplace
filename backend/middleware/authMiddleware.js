@@ -1,6 +1,3 @@
-/**
- * [組員 A 負責] JWT 權限驗證 Middleware
- */
 const jwt = require('jsonwebtoken');
 
 function authMiddleware(req, res, next) {

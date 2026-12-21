@@ -1,6 +1,3 @@
-/**
- * [組員 A 負責] Users 資料表 Schema
- */
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema(

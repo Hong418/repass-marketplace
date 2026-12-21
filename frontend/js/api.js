@@ -1,6 +1,3 @@
-/**
- * [組員 A 負責] API 請求封裝與 JWT Token 管理
- */
 export const TOKEN_KEY = 'repass_jwt_token';
 
 // 本機開發直接打同源相對路徑；若未來前端單獨部署在 Render Static Site，

@@ -1,6 +1,3 @@
-/**
- * [組員 A 負責] 會員註冊與登入路由 (/api/auth)
- */
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -48,6 +45,10 @@ router.post('/register', async (req, res) => {
     const existing = await User.findOne({ email: normalizedEmail });
     if (existing) {
       return res.status(409).json({ error: '此 Email 已經被註冊過了' });
+    }
+
+    if(await User.findOne({ nickname: nickname })){
+      return res.status(409).json({ error: '此 nickname 已經被使用了' });
     }
 
     const passwordHash = await bcrypt.hash(String(password), 10);

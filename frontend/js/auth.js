@@ -1,6 +1,3 @@
-/**
- * [組員 A 負責] 導覽列登入狀態與登入／註冊 Modal
- */
 import { apiRequest, setToken } from './api.js';
 import { appState, navigate } from './state.js';
 import { escapeHtml, showToast } from './utils.js';
@@ -83,15 +80,26 @@ export function openAuthModal(defaultMode = 'login') {
             ? `
           <label class="form-field">
             <span>暱稱</span>
-            <input type="text" name="nickname" required maxlength="30" placeholder="例如：林小安" />
+            <input type="text" name="nickname" required maxlength="30" placeholder="例如：林安可" />
+          </label>
+          <label class="form-field">
+            <span>Email</span>
+            <input type="email" name="email" required placeholder="lin@repass.tw" />
           </label>
         `
             : ''
         }
-        <label class="form-field">
-          <span>Email</span>
-          <input type="email" name="email" required placeholder="lin@repass.tw" />
-        </label>
+        ${
+          !isRegister
+          ?`
+          <label class="form-field">
+            <span>Email 或暱稱</span>
+            <input type="text" name="identifier" required placeholder="lin@repass.tw 或林安可" />
+          </label>
+        `
+            : ''
+        }
+
         <label class="form-field">
           <span>密碼</span>
           <input type="password" name="password" required minlength="6" placeholder="至少 6 個字元" />
@@ -126,11 +134,14 @@ export function openAuthModal(defaultMode = 'login') {
       submitBtn.disabled = true;
 
       const payload = {
-        email: form.email.value.trim(),
         password: form.password.value,
       };
       if (isRegister) {
+        payload.email = form.email.value.trim();
         payload.nickname = form.nickname.value.trim();
+      }
+      if(!isRegister){
+        payload.identifier =  form.identifier.value.trim();
       }
 
       try {
